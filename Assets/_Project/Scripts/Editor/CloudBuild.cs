@@ -95,19 +95,6 @@ namespace Kornaaa.EditorTools
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
-
-            // Unity 6 New Input System'in mobil dokunmatikte kesin aktif olması için Both (2) ayarla
-            var settingsAssets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
-            if (settingsAssets != null && settingsAssets.Length > 0)
-            {
-                SerializedObject so = new SerializedObject(settingsAssets[0]);
-                SerializedProperty inputProp = so.FindProperty("activeInputHandler");
-                if (inputProp != null && inputProp.intValue != 2)
-                {
-                    inputProp.intValue = 2; // 0 = Old, 1 = New, 2 = Both
-                    so.ApplyModifiedPropertiesWithoutUndo();
-                }
-            }
         }
 
         private static bool HasArg(string[] args, string flag)

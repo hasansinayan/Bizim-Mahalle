@@ -53,6 +53,7 @@ namespace Kornaaa.EditorTools
         {
             EnsureFolders();
             EnsureUrpPipelineConfigured();
+            EnsureTmpEssentialResourcesImported();
             _runtimeTmpFont = EnsureRuntimeTmpFont();
 
             // 1. URP Materyalleri
@@ -294,8 +295,40 @@ namespace Kornaaa.EditorTools
             QualitySettings.renderPipeline = pipelineAsset;
         }
 
+        private static void EnsureTmpEssentialResourcesImported()
+        {
+            if (AssetDatabase.LoadAssetAtPath<Object>("Assets/TextMesh Pro/Resources/TMP Settings.asset") != null)
+            {
+                return;
+            }
+
+            string pkgPath = Path.GetFullPath("Packages/com.unity.ugui/Package Resources/TMP Essential Resources.unitypackage");
+            if (File.Exists(pkgPath))
+            {
+                Debug.Log("[Bizim Mahalle] TMP Essential Resources otomatik içe aktarılıyor...");
+                AssetDatabase.ImportPackage(pkgPath, false);
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            }
+            else
+            {
+                Debug.LogWarning("[Bizim Mahalle] TMP Essential Resources paketi bulunamadı: " + pkgPath);
+            }
+        }
+
         private static TMP_FontAsset EnsureRuntimeTmpFont()
         {
+            if (TMP_Settings.defaultFontAsset != null)
+            {
+                return TMP_Settings.defaultFontAsset;
+            }
+
+            TMP_FontAsset liberation = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+                "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+            if (liberation != null)
+            {
+                return liberation;
+            }
+
             string fontAssetPath = FontPath + "/DefaultRuntimeFont_SDF.asset";
             TMP_FontAsset existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(fontAssetPath);
             if (existing != null)
