@@ -1,22 +1,22 @@
-using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using Kornaaa.Core;
 
 namespace Kornaaa.UI
 {
     /// <summary>
-    /// Herhangi bir TMP_Text objesine eklendiğinde TR/EN dil değişimini otomatik uygular.
+    /// Herhangi bir UI Text objesine eklendiğinde TR/EN dil değişimini otomatik uygular.
     /// </summary>
-    [RequireComponent(typeof(TMP_Text))]
+    [RequireComponent(typeof(Text))]
     public sealed class LocalizedText : MonoBehaviour
     {
         [SerializeField] private string localizationKey;
 
-        private TMP_Text _label;
+        private Text _label;
 
         private void Awake()
         {
-            _label = GetComponent<TMP_Text>();
+            _label = GetComponent<Text>();
         }
 
         private void OnEnable()

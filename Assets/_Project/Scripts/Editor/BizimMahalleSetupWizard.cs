@@ -1,7 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
 using System.IO;
-using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
@@ -41,7 +40,7 @@ namespace Kornaaa.EditorTools
         public const string ScenePath = RootPath + "/Scenes/Gameplay.unity";
         private const string VoiceFolderPath = RootPath + "/Audio/VoiceOvers";
 
-        private static TMP_FontAsset _runtimeTmpFont;
+        private static Font _uiFont;
 
         [MenuItem("Bizim Mahalle/1. Tüm Projeyi ve Sahneyi Otomatik Kur")]
         public static void BuildEntireProjectAndSceneMenu()
@@ -53,8 +52,7 @@ namespace Kornaaa.EditorTools
         {
             EnsureFolders();
             EnsureUrpPipelineConfigured();
-            EnsureTmpEssentialResourcesImported();
-            _runtimeTmpFont = EnsureRuntimeTmpFont();
+            _uiFont = LoadUiFont();
 
             // 1. URP Materyalleri
             Material matRoad = CreateOrUpdateMaterial("Mat_Road", new Color(0.24f, 0.26f, 0.30f));
@@ -295,111 +293,16 @@ namespace Kornaaa.EditorTools
             QualitySettings.renderPipeline = pipelineAsset;
         }
 
-        private static void EnsureTmpEssentialResourcesImported()
+        private static Font LoadUiFont()
         {
-            // Senkron TMP_Settings + Poppins-Bold SDF kurulumu EnsureRuntimeTmpFont() içinde yapılır.
-            string[] tmpDirs =
+            Font poppins = AssetDatabase.LoadAssetAtPath<Font>(FontPath + "/Poppins-Bold.ttf");
+            if (poppins != null)
             {
-                "Assets/TextMesh Pro",
-                "Assets/TextMesh Pro/Resources",
-                "Assets/TextMesh Pro/Resources/Fonts & Materials",
-                "Assets/TextMesh Pro/Resources/Style Sheets"
-            };
-
-            foreach (string d in tmpDirs)
-            {
-                if (!Directory.Exists(d))
-                {
-                    Directory.CreateDirectory(d);
-                }
+                Debug.Log("[Bizim Mahalle] UI fontu yüklendi: Poppins-Bold.ttf (TR/EN SIL OFL 1.1)");
+                return poppins;
             }
 
-            AssetDatabase.Refresh();
-        }
-
-        private static TMP_FontAsset EnsureRuntimeTmpFont()
-        {
-            const string fontAssetPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Poppins-Bold SDF.asset";
-            const string styleSheetPath = "Assets/TextMesh Pro/Resources/Style Sheets/Default Style Sheet.asset";
-            const string tmpSettingsPath = "Assets/TextMesh Pro/Resources/TMP Settings.asset";
-
-            // 1. ÖNCE TMP_Settings ve Default Style Sheet'i oluşturup kaydet (CreateFontAsset içinde TMP_Settings.instance gerekir!)
-            TMP_StyleSheet styleSheet = AssetDatabase.LoadAssetAtPath<TMP_StyleSheet>(styleSheetPath);
-            if (styleSheet == null)
-            {
-                styleSheet = ScriptableObject.CreateInstance<TMP_StyleSheet>();
-                AssetDatabase.CreateAsset(styleSheet, styleSheetPath);
-            }
-
-            TMP_Settings settings = AssetDatabase.LoadAssetAtPath<TMP_Settings>(tmpSettingsPath);
-            if (settings == null)
-            {
-                settings = ScriptableObject.CreateInstance<TMP_Settings>();
-                AssetDatabase.CreateAsset(settings, tmpSettingsPath);
-            }
-
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-
-            // 2. ŞİMDİ TMP_Settings.instance hazır — Poppins-Bold SDF fontunu güvenle üret
-            TMP_FontAsset fontAsset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(fontAssetPath);
-            if (fontAsset == null)
-            {
-                Font ttf = AssetDatabase.LoadAssetAtPath<Font>(FontPath + "/Poppins-Bold.ttf");
-                if (ttf != null)
-                {
-                    fontAsset = TMP_FontAsset.CreateFontAsset(ttf);
-                    if (fontAsset != null)
-                    {
-                        Shader mobileTmpShader = Shader.Find("TextMeshPro/Mobile/Distance Field")
-                                                 ?? Shader.Find("TextMeshPro/Distance Field");
-                        if (mobileTmpShader != null && fontAsset.material != null)
-                        {
-                            fontAsset.material.shader = mobileTmpShader;
-                        }
-
-                        AssetDatabase.CreateAsset(fontAsset, fontAssetPath);
-                        if (fontAsset.atlasTexture != null)
-                        {
-                            AssetDatabase.AddObjectToAsset(fontAsset.atlasTexture, fontAsset);
-                        }
-
-                        if (fontAsset.material != null)
-                        {
-                            AssetDatabase.AddObjectToAsset(fontAsset.material, fontAsset);
-                        }
-                    }
-                }
-            }
-
-            // 3. Fontu ve stil dosyasını TMP_Settings içine bağla
-            SerializedObject so = new SerializedObject(settings);
-            SerializedProperty defaultFontProp = so.FindProperty("m_defaultFontAsset");
-            if (defaultFontProp != null && fontAsset != null)
-            {
-                defaultFontProp.objectReferenceValue = fontAsset;
-            }
-
-            SerializedProperty defaultStyleProp = so.FindProperty("m_defaultStyleSheet");
-            if (defaultStyleProp != null && styleSheet != null)
-            {
-                defaultStyleProp.objectReferenceValue = styleSheet;
-            }
-
-            SerializedProperty fontPathProp = so.FindProperty("m_defaultFontAssetPath");
-            if (fontPathProp != null) fontPathProp.stringValue = "Fonts & Materials/";
-
-            SerializedProperty stylePathProp = so.FindProperty("m_defaultStyleSheetPath");
-            if (stylePathProp != null) stylePathProp.stringValue = "Style Sheets/";
-
-            so.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(settings);
-
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-
-            Debug.Log("[Bizim Mahalle] TMP Settings ve Poppins-Bold (TR) SDF fontu senkron olarak oluşturuldu.");
-            return fontAsset;
+            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
 
         private static Material CreateOrUpdateMaterial(string name, Color color)
@@ -1011,13 +914,13 @@ namespace Kornaaa.EditorTools
             MainMenuController menu = canvasObj.AddComponent<MainMenuController>();
 
             // Üst HUD
-            TMP_Text scoreText = CreateLabel(canvasObj.transform, "ScoreText", "0", 64, new Vector2(0.5f, 1f), new Vector2(0f, -90f));
-            TMP_Text distText = CreateLabel(canvasObj.transform, "DistanceText", "0 m", 38, new Vector2(0.5f, 1f), new Vector2(0f, -155f));
-            TMP_Text simitText = CreateLabel(canvasObj.transform, "SimitText", "Simit: 0", 38, new Vector2(0f, 1f), new Vector2(160f, -90f));
-            TMP_Text speedText = CreateLabel(canvasObj.transform, "SpeedText", "14.0 m/s", 32, new Vector2(0f, 1f), new Vector2(160f, -145f));
-            TMP_Text fpsText = CreateLabel(canvasObj.transform, "FpsText", "60 FPS", 30, new Vector2(1f, 1f), new Vector2(-120f, -80f));
-            TMP_Text biomeBanner = CreateLabel(canvasObj.transform, "BiomeBannerText", "Mahalle Arası", 48, new Vector2(0.5f, 1f), new Vector2(0f, -250f));
-            TMP_Text nearMissText = CreateLabel(canvasObj.transform, "NearMissText", "KIL PAYI!", 54, new Vector2(0.5f, 0.68f), Vector2.zero);
+            Text scoreText = CreateLabel(canvasObj.transform, "ScoreText", "0", 64, new Vector2(0.5f, 1f), new Vector2(0f, -90f));
+            Text distText = CreateLabel(canvasObj.transform, "DistanceText", "0 m", 38, new Vector2(0.5f, 1f), new Vector2(0f, -155f));
+            Text simitText = CreateLabel(canvasObj.transform, "SimitText", "Simit: 0", 38, new Vector2(0f, 1f), new Vector2(160f, -90f));
+            Text speedText = CreateLabel(canvasObj.transform, "SpeedText", "14.0 m/s", 32, new Vector2(0f, 1f), new Vector2(160f, -145f));
+            Text fpsText = CreateLabel(canvasObj.transform, "FpsText", "60 FPS", 30, new Vector2(1f, 1f), new Vector2(-120f, -80f));
+            Text biomeBanner = CreateLabel(canvasObj.transform, "BiomeBannerText", "Mahalle Arası", 48, new Vector2(0.5f, 1f), new Vector2(0f, -250f));
+            Text nearMissText = CreateLabel(canvasObj.transform, "NearMissText", "KIL PAYI!", 54, new Vector2(0.5f, 0.68f), Vector2.zero);
             nearMissText.color = new Color(1f, 0.9f, 0.15f);
 
             Button pauseBtn = CreateButton(canvasObj.transform, "PauseButton", "||", new Vector2(1f, 1f), new Vector2(-100f, -160f), new Vector2(110f, 90f));
@@ -1041,8 +944,8 @@ namespace Kornaaa.EditorTools
             // Paneller
             GameObject mainMenuPanel = CreatePanel(canvasObj.transform, "MainMenuPanel", new Color(0.06f, 0.08f, 0.14f, 0.84f));
             CreateLocalizedLabel(mainMenuPanel.transform, "Title", "game_title", 84, new Vector2(0.5f, 0.84f), Vector2.zero);
-            TMP_Text walletText = CreateLabel(mainMenuPanel.transform, "WalletSimitText", "Simit: 0", 42, new Vector2(0.5f, 0.74f), Vector2.zero);
-            TMP_Text bestText = CreateLabel(mainMenuPanel.transform, "BestScoreText", "Rekor: 0", 38, new Vector2(0.5f, 0.69f), Vector2.zero);
+            Text walletText = CreateLabel(mainMenuPanel.transform, "WalletSimitText", "Simit: 0", 42, new Vector2(0.5f, 0.74f), Vector2.zero);
+            Text bestText = CreateLabel(mainMenuPanel.transform, "BestScoreText", "Rekor: 0", 38, new Vector2(0.5f, 0.69f), Vector2.zero);
             BindButton(CreateButton(mainMenuPanel.transform, "PlayBtn", "OYNA", new Vector2(0.5f, 0.54f), Vector2.zero, new Vector2(480f, 110f)), menu.OnClickPlay);
             BindButton(CreateButton(mainMenuPanel.transform, "ShopBtn", "MAĞAZA", new Vector2(0.5f, 0.43f), Vector2.zero, new Vector2(420f, 88f)), menu.OnClickOpenShop);
             BindButton(CreateButton(mainMenuPanel.transform, "MissionsBtn", "GÖREVLER", new Vector2(0.5f, 0.34f), Vector2.zero, new Vector2(420f, 88f)), menu.OnClickOpenMissions);
@@ -1064,7 +967,7 @@ namespace Kornaaa.EditorTools
             // Görevler Paneli
             GameObject missionsPanel = CreatePanel(canvasObj.transform, "MissionsPanel", new Color(0.08f, 0.10f, 0.18f, 0.94f));
             CreateLocalizedLabel(missionsPanel.transform, "MissionsTitle", "btn_missions", 64, new Vector2(0.5f, 0.85f), Vector2.zero);
-            TMP_Text missionsSummary = CreateLabel(missionsPanel.transform, "MissionsSummaryText", "...", 36, new Vector2(0.5f, 0.60f), Vector2.zero);
+            Text missionsSummary = CreateLabel(missionsPanel.transform, "MissionsSummaryText", "...", 36, new Vector2(0.5f, 0.60f), Vector2.zero);
             missionsSummary.rectTransform.sizeDelta = new Vector2(880f, 420f);
             BindIntButton(CreateButton(missionsPanel.transform, "Claim0", "1. Ödülü Al", new Vector2(0.22f, 0.32f), Vector2.zero, new Vector2(260f, 80f)), menu.OnClickClaimMission, 0);
             BindIntButton(CreateButton(missionsPanel.transform, "Claim1", "2. Ödülü Al", new Vector2(0.50f, 0.32f), Vector2.zero, new Vector2(260f, 80f)), menu.OnClickClaimMission, 1);
@@ -1101,7 +1004,7 @@ namespace Kornaaa.EditorTools
             // Oyun Sonu Paneli
             GameObject gameOverPanel = CreatePanel(canvasObj.transform, "GameOverPanel", new Color(0.10f, 0.05f, 0.08f, 0.90f));
             CreateLocalizedLabel(gameOverPanel.transform, "GameOverTitle", "gameover_title", 72, new Vector2(0.5f, 0.78f), Vector2.zero);
-            TMP_Text finalText = CreateLabel(gameOverPanel.transform, "FinalDistanceText", "Skor: 0", 42, new Vector2(0.5f, 0.66f), Vector2.zero);
+            Text finalText = CreateLabel(gameOverPanel.transform, "FinalDistanceText", "Skor: 0", 42, new Vector2(0.5f, 0.66f), Vector2.zero);
             Button reviveBtn = CreateButton(gameOverPanel.transform, "ReviveAdBtn", "REKLAM İZLE & DEVAM ET", new Vector2(0.5f, 0.52f), Vector2.zero, new Vector2(620f, 96f));
             BindButton(reviveBtn, menu.OnClickReviveWithAd);
             Button doubleSimitBtn = CreateButton(gameOverPanel.transform, "DoubleSimitBtn", "2X SİMİT (REKLAM)", new Vector2(0.5f, 0.41f), Vector2.zero, new Vector2(620f, 92f));
@@ -1217,9 +1120,9 @@ namespace Kornaaa.EditorTools
             return panel;
         }
 
-        private static TMP_Text CreateLabel(Transform parent, string name, string text, float fontSize, Vector2 anchor, Vector2 offset)
+        private static Text CreateLabel(Transform parent, string name, string text, int fontSize, Vector2 anchor, Vector2 offset)
         {
-            GameObject go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Text));
             go.transform.SetParent(parent, false);
             RectTransform rt = go.GetComponent<RectTransform>();
             rt.anchorMin = anchor;
@@ -1227,26 +1130,28 @@ namespace Kornaaa.EditorTools
             rt.anchoredPosition = offset;
             rt.sizeDelta = new Vector2(820f, 110f);
 
-            TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
-            if (_runtimeTmpFont != null)
+            Text lbl = go.GetComponent<Text>();
+            if (_uiFont != null)
             {
-                tmp.font = _runtimeTmpFont;
+                lbl.font = _uiFont;
             }
-            tmp.text = text;
-            tmp.fontSize = fontSize;
-            tmp.alignment = TextAlignmentOptions.Center;
-            tmp.color = Color.white;
-            return tmp;
+            lbl.text = text;
+            lbl.fontSize = fontSize;
+            lbl.alignment = TextAnchor.MiddleCenter;
+            lbl.horizontalOverflow = HorizontalWrapMode.Wrap;
+            lbl.verticalOverflow = VerticalWrapMode.Overflow;
+            lbl.color = Color.white;
+            return lbl;
         }
 
-        private static TMP_Text CreateLocalizedLabel(Transform parent, string name, string key, float fontSize, Vector2 anchor, Vector2 offset)
+        private static Text CreateLocalizedLabel(Transform parent, string name, string key, int fontSize, Vector2 anchor, Vector2 offset)
         {
-            TMP_Text tmp = CreateLabel(parent, name, key, fontSize, anchor, offset);
-            LocalizedText loc = tmp.gameObject.AddComponent<LocalizedText>();
+            Text lbl = CreateLabel(parent, name, key, fontSize, anchor, offset);
+            LocalizedText loc = lbl.gameObject.AddComponent<LocalizedText>();
             SerializedObject so = new SerializedObject(loc);
             so.FindProperty("localizationKey").stringValue = key;
             so.ApplyModifiedPropertiesWithoutUndo();
-            return tmp;
+            return lbl;
         }
 
         private static Button CreateButton(Transform parent, string name, string label, Vector2 anchor, Vector2 offset, Vector2 size)
@@ -1260,7 +1165,7 @@ namespace Kornaaa.EditorTools
             rt.sizeDelta = size;
             go.GetComponent<Image>().color = new Color(0.18f, 0.48f, 0.88f, 0.96f);
 
-            TMP_Text txt = CreateLabel(go.transform, "Label", label, 34, new Vector2(0.5f, 0.5f), Vector2.zero);
+            Text txt = CreateLabel(go.transform, "Label", label, 34, new Vector2(0.5f, 0.5f), Vector2.zero);
             txt.rectTransform.sizeDelta = size;
             return go.GetComponent<Button>();
         }
@@ -1294,7 +1199,7 @@ namespace Kornaaa.EditorTools
 
         private static RectTransform CreateTutorialArrow(Transform parent, string name, string symbol)
         {
-            TMP_Text txt = CreateLabel(parent, name, symbol, 120, new Vector2(0.5f, 0.46f), Vector2.zero);
+            Text txt = CreateLabel(parent, name, symbol, 120, new Vector2(0.5f, 0.46f), Vector2.zero);
             txt.color = new Color(1f, 0.92f, 0.25f);
             txt.gameObject.SetActive(false);
             return txt.rectTransform;

@@ -1,4 +1,3 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Kornaaa.Core;
@@ -24,12 +23,12 @@ namespace Kornaaa.UI
         [SerializeField] private BiomeManager biomeManager;
 
         [Header("Üst HUD Metinleri")]
-        [SerializeField] private TMP_Text distanceText;
-        [SerializeField] private TMP_Text scoreText;
-        [SerializeField] private TMP_Text simitText;
-        [SerializeField] private TMP_Text speedText;
-        [SerializeField] private TMP_Text fpsText;
-        [SerializeField] private TMP_Text biomeBannerText;
+        [SerializeField] private Text distanceText;
+        [SerializeField] private Text scoreText;
+        [SerializeField] private Text simitText;
+        [SerializeField] private Text speedText;
+        [SerializeField] private Text fpsText;
+        [SerializeField] private Text biomeBannerText;
 
         [Header("Özel Yetenek Barı ve Butonu")]
         [SerializeField] private Image abilityBarFill;
@@ -42,7 +41,7 @@ namespace Kornaaa.UI
         [SerializeField] private GameObject nazarBadge;
 
         [Header("Kıl Payı (Near-Miss) Bildirimi")]
-        [SerializeField] private TMP_Text nearMissText;
+        [SerializeField] private Text nearMissText;
         [SerializeField] private float nearMissShowDuration = 1.1f;
 
         [Header("Yazısız Eğitim İkonları")]
@@ -51,7 +50,7 @@ namespace Kornaaa.UI
         [SerializeField] private RectTransform swipeDownIcon;
 
         [Header("Oyun Sonu Metni (İsteğe Bağlı)")]
-        [SerializeField] private TMP_Text finalDistanceText;
+        [SerializeField] private Text finalDistanceText;
 
         private int _lastMeters = -1;
         private int _lastScore = -1;
@@ -109,11 +108,8 @@ namespace Kornaaa.UI
         {
             if (state == GameState.GameOver && finalDistanceText != null && gameManager != null)
             {
-                finalDistanceText.SetText(
-                    "Skor: {0}\nMesafe: {1} m | Simit: {2}",
-                    gameManager.CurrentScore,
-                    Mathf.FloorToInt(gameManager.TotalDistanceMeters),
-                    gameManager.RunSimitCount);
+                finalDistanceText.text =
+                    $"Skor: {gameManager.CurrentScore}\nMesafe: {Mathf.FloorToInt(gameManager.TotalDistanceMeters)} m | Simit: {gameManager.RunSimitCount}";
             }
             else if (state == GameState.Playing)
             {
@@ -196,28 +192,28 @@ namespace Kornaaa.UI
             if (force || meters != _lastMeters)
             {
                 _lastMeters = meters;
-                if (distanceText != null) distanceText.SetText("{0} m", meters);
+                if (distanceText != null) distanceText.text = $"{meters} m";
             }
 
             int score = gameManager.CurrentScore;
             if (force || score != _lastScore)
             {
                 _lastScore = score;
-                if (scoreText != null) scoreText.SetText("{0}", score);
+                if (scoreText != null) scoreText.text = score.ToString();
             }
 
             int simits = gameManager.RunSimitCount;
             if (force || simits != _lastSimits)
             {
                 _lastSimits = simits;
-                if (simitText != null) simitText.SetText("Simit: {0}", simits);
+                if (simitText != null) simitText.text = $"Simit: {simits}";
             }
 
             int speedTenths = Mathf.RoundToInt(gameManager.CurrentSpeed * 10f);
             if (force || speedTenths != _lastSpeedTenths)
             {
                 _lastSpeedTenths = speedTenths;
-                if (speedText != null) speedText.SetText("{0:1} m/s", gameManager.CurrentSpeed);
+                if (speedText != null) speedText.text = $"{gameManager.CurrentSpeed:F1} m/s";
             }
         }
 
@@ -266,7 +262,7 @@ namespace Kornaaa.UI
             if (_fpsTimer >= 0.5f)
             {
                 int fps = Mathf.RoundToInt(_fpsFrameCount / Mathf.Max(0.0001f, _fpsAccumulator));
-                fpsText.SetText("{0} FPS", fps);
+                fpsText.text = $"{fps} FPS";
                 _fpsAccumulator = 0f;
                 _fpsFrameCount = 0;
                 _fpsTimer = 0f;

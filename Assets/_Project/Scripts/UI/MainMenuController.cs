@@ -1,4 +1,3 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Kornaaa.Audio;
@@ -41,9 +40,9 @@ namespace Kornaaa.UI
         [SerializeField] private GameObject gameOverPanel;
 
         [Header("Üst Bilgi ve Oyun Sonu")]
-        [SerializeField] private TMP_Text walletSimitText;
-        [SerializeField] private TMP_Text bestScoreText;
-        [SerializeField] private TMP_Text missionsSummaryText;
+        [SerializeField] private Text walletSimitText;
+        [SerializeField] private Text bestScoreText;
+        [SerializeField] private Text missionsSummaryText;
         [SerializeField] private Button reviveAdButton;
         [SerializeField] private Button doubleSimitAdButton;
         [SerializeField] private Button noAdsButton;
@@ -261,10 +260,10 @@ namespace Kornaaa.UI
             if (saveManager == null || saveManager.Data == null) return;
 
             if (walletSimitText != null)
-                walletSimitText.SetText("Simit: {0}", saveManager.Data.totalSimits);
+                walletSimitText.text = $"Simit: {saveManager.Data.totalSimits}";
 
             if (bestScoreText != null)
-                bestScoreText.SetText("Rekor: {0}", saveManager.Data.bestScore);
+                bestScoreText.text = $"Rekor: {saveManager.Data.bestScore}";
 
             if (noAdsButton != null)
                 noAdsButton.gameObject.SetActive(!saveManager.Data.noAdsPurchased);
