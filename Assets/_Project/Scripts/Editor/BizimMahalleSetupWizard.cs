@@ -323,6 +323,25 @@ namespace Kornaaa.EditorTools
             const string styleSheetPath = "Assets/TextMesh Pro/Resources/Style Sheets/Default Style Sheet.asset";
             const string tmpSettingsPath = "Assets/TextMesh Pro/Resources/TMP Settings.asset";
 
+            // 1. ÖNCE TMP_Settings ve Default Style Sheet'i oluşturup kaydet (CreateFontAsset içinde TMP_Settings.instance gerekir!)
+            TMP_StyleSheet styleSheet = AssetDatabase.LoadAssetAtPath<TMP_StyleSheet>(styleSheetPath);
+            if (styleSheet == null)
+            {
+                styleSheet = ScriptableObject.CreateInstance<TMP_StyleSheet>();
+                AssetDatabase.CreateAsset(styleSheet, styleSheetPath);
+            }
+
+            TMP_Settings settings = AssetDatabase.LoadAssetAtPath<TMP_Settings>(tmpSettingsPath);
+            if (settings == null)
+            {
+                settings = ScriptableObject.CreateInstance<TMP_Settings>();
+                AssetDatabase.CreateAsset(settings, tmpSettingsPath);
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+            // 2. ŞİMDİ TMP_Settings.instance hazır — Poppins-Bold SDF fontunu güvenle üret
             TMP_FontAsset fontAsset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(fontAssetPath);
             if (fontAsset == null)
             {
@@ -353,20 +372,7 @@ namespace Kornaaa.EditorTools
                 }
             }
 
-            TMP_StyleSheet styleSheet = AssetDatabase.LoadAssetAtPath<TMP_StyleSheet>(styleSheetPath);
-            if (styleSheet == null)
-            {
-                styleSheet = ScriptableObject.CreateInstance<TMP_StyleSheet>();
-                AssetDatabase.CreateAsset(styleSheet, styleSheetPath);
-            }
-
-            TMP_Settings settings = AssetDatabase.LoadAssetAtPath<TMP_Settings>(tmpSettingsPath);
-            if (settings == null)
-            {
-                settings = ScriptableObject.CreateInstance<TMP_Settings>();
-                AssetDatabase.CreateAsset(settings, tmpSettingsPath);
-            }
-
+            // 3. Fontu ve stil dosyasını TMP_Settings içine bağla
             SerializedObject so = new SerializedObject(settings);
             SerializedProperty defaultFontProp = so.FindProperty("m_defaultFontAsset");
             if (defaultFontProp != null && fontAsset != null)
