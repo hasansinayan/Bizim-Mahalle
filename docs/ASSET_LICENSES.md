@@ -15,7 +15,7 @@
 | 9 | `VO_Aile_Kadrosu_TR_EN` | Seslendirme | Necmi (Baba), Kadir (Oğlan), Bebe (Küçük Oğlan), Abla (Büyük Kız), Teyze (Eş), Kaynana, Bakkal (Kayınbaba) | Sıfırdan Aile Kaydı | Tüm Hakları Bize Ait | Evet | Hayır | Replikler Hazır (Aşama 3) |
 | 10 | `SFX_Procedural_BizimMahalle` | Ses Efekti | Korna (`düt-düt`), simit, güçlendirici, nazar, çarpışma, kıl payı, UI tıkı | Özgün Kod Üretimi (`ProceduralAudioFactory.cs`) | Tüm Hakları Bize Ait (Sıfır Telif Riski) | Evet | Hayır | Hazır ve Aktif |
 | 11 | `BGM_MainMenu_Gameplay` | Müzik | Menü ve koşu döngüsü | Özgün Beste / Doğrulanmış Ticari Lisans | Özgün / Ticari | Evet | Kaynağa göre | Planlandı (Aşama 3) |
-| 12 | `Font_UI_Primary` | Yazı Tipi | Tüm TR (`ç,ğ,ı,İ,ö,ş,ü`) ve EN arayüz metinleri | Google Fonts (örn. Nunito / Fredoka / Rubik) | SIL Open Font License 1.1 (OFL) | Evet | Hayır (Lisans metni eklenir) | Planlandı (Aşama 3) |
+| 12 | `Poppins-Bold.ttf` (`OFL_LICENSE.txt`) | Yazı Tipi | Tüm TR (`ç,ğ,ı,İ,ö,ş,ü`) ve EN arayüz metinleri | Google Fonts (`google/fonts` ofl/poppins) | SIL Open Font License 1.1 (OFL) | Evet | Hayır (`OFL_LICENSE.txt` eklendi) | Doğrulandı ve Aktif |
 
 ---
 

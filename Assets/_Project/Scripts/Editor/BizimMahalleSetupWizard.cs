@@ -297,70 +297,103 @@ namespace Kornaaa.EditorTools
 
         private static void EnsureTmpEssentialResourcesImported()
         {
-            if (AssetDatabase.LoadAssetAtPath<Object>("Assets/TextMesh Pro/Resources/TMP Settings.asset") != null)
+            // Senkron TMP_Settings + Poppins-Bold SDF kurulumu EnsureRuntimeTmpFont() içinde yapılır.
+            string[] tmpDirs =
             {
-                return;
+                "Assets/TextMesh Pro",
+                "Assets/TextMesh Pro/Resources",
+                "Assets/TextMesh Pro/Resources/Fonts & Materials",
+                "Assets/TextMesh Pro/Resources/Style Sheets"
+            };
+
+            foreach (string d in tmpDirs)
+            {
+                if (!Directory.Exists(d))
+                {
+                    Directory.CreateDirectory(d);
+                }
             }
 
-            string pkgPath = Path.GetFullPath("Packages/com.unity.ugui/Package Resources/TMP Essential Resources.unitypackage");
-            if (File.Exists(pkgPath))
-            {
-                Debug.Log("[Bizim Mahalle] TMP Essential Resources otomatik içe aktarılıyor...");
-                AssetDatabase.ImportPackage(pkgPath, false);
-                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            }
-            else
-            {
-                Debug.LogWarning("[Bizim Mahalle] TMP Essential Resources paketi bulunamadı: " + pkgPath);
-            }
+            AssetDatabase.Refresh();
         }
 
         private static TMP_FontAsset EnsureRuntimeTmpFont()
         {
-            if (TMP_Settings.defaultFontAsset != null)
+            const string fontAssetPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Poppins-Bold SDF.asset";
+            const string styleSheetPath = "Assets/TextMesh Pro/Resources/Style Sheets/Default Style Sheet.asset";
+            const string tmpSettingsPath = "Assets/TextMesh Pro/Resources/TMP Settings.asset";
+
+            TMP_FontAsset fontAsset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(fontAssetPath);
+            if (fontAsset == null)
             {
-                return TMP_Settings.defaultFontAsset;
+                Font ttf = AssetDatabase.LoadAssetAtPath<Font>(FontPath + "/Poppins-Bold.ttf");
+                if (ttf != null)
+                {
+                    fontAsset = TMP_FontAsset.CreateFontAsset(ttf);
+                    if (fontAsset != null)
+                    {
+                        Shader mobileTmpShader = Shader.Find("TextMeshPro/Mobile/Distance Field")
+                                                 ?? Shader.Find("TextMeshPro/Distance Field");
+                        if (mobileTmpShader != null && fontAsset.material != null)
+                        {
+                            fontAsset.material.shader = mobileTmpShader;
+                        }
+
+                        AssetDatabase.CreateAsset(fontAsset, fontAssetPath);
+                        if (fontAsset.atlasTexture != null)
+                        {
+                            AssetDatabase.AddObjectToAsset(fontAsset.atlasTexture, fontAsset);
+                        }
+
+                        if (fontAsset.material != null)
+                        {
+                            AssetDatabase.AddObjectToAsset(fontAsset.material, fontAsset);
+                        }
+                    }
+                }
             }
 
-            TMP_FontAsset liberation = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
-                "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
-            if (liberation != null)
+            TMP_StyleSheet styleSheet = AssetDatabase.LoadAssetAtPath<TMP_StyleSheet>(styleSheetPath);
+            if (styleSheet == null)
             {
-                return liberation;
+                styleSheet = ScriptableObject.CreateInstance<TMP_StyleSheet>();
+                AssetDatabase.CreateAsset(styleSheet, styleSheetPath);
             }
 
-            string fontAssetPath = FontPath + "/DefaultRuntimeFont_SDF.asset";
-            TMP_FontAsset existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(fontAssetPath);
-            if (existing != null)
+            TMP_Settings settings = AssetDatabase.LoadAssetAtPath<TMP_Settings>(tmpSettingsPath);
+            if (settings == null)
             {
-                return existing;
+                settings = ScriptableObject.CreateInstance<TMP_Settings>();
+                AssetDatabase.CreateAsset(settings, tmpSettingsPath);
             }
 
-            Font builtinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (builtinFont == null)
+            SerializedObject so = new SerializedObject(settings);
+            SerializedProperty defaultFontProp = so.FindProperty("m_defaultFontAsset");
+            if (defaultFontProp != null && fontAsset != null)
             {
-                return null;
+                defaultFontProp.objectReferenceValue = fontAsset;
             }
 
-            TMP_FontAsset created = TMP_FontAsset.CreateFontAsset(builtinFont);
-            if (created == null)
+            SerializedProperty defaultStyleProp = so.FindProperty("m_defaultStyleSheet");
+            if (defaultStyleProp != null && styleSheet != null)
             {
-                return null;
+                defaultStyleProp.objectReferenceValue = styleSheet;
             }
 
-            AssetDatabase.CreateAsset(created, fontAssetPath);
-            if (created.atlasTexture != null)
-            {
-                AssetDatabase.AddObjectToAsset(created.atlasTexture, created);
-            }
+            SerializedProperty fontPathProp = so.FindProperty("m_defaultFontAssetPath");
+            if (fontPathProp != null) fontPathProp.stringValue = "Fonts & Materials/";
 
-            if (created.material != null)
-            {
-                AssetDatabase.AddObjectToAsset(created.material, created);
-            }
+            SerializedProperty stylePathProp = so.FindProperty("m_defaultStyleSheetPath");
+            if (stylePathProp != null) stylePathProp.stringValue = "Style Sheets/";
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(settings);
 
             AssetDatabase.SaveAssets();
-            return created;
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+            Debug.Log("[Bizim Mahalle] TMP Settings ve Poppins-Bold (TR) SDF fontu senkron olarak oluşturuldu.");
+            return fontAsset;
         }
 
         private static Material CreateOrUpdateMaterial(string name, Color color)
