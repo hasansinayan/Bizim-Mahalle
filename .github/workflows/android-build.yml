@@ -1,0 +1,56 @@
+name: Build Bizim Mahalle Android (APK / AAB)
+
+on:
+  workflow_dispatch:
+    inputs:
+      buildFormat:
+        description: 'Çıktı formatı: apk (telefona kurulum) veya aab (Google Play)'
+        required: true
+        default: 'apk'
+        type: choice
+        options:
+          - apk
+          - aab
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-android:
+    name: Unity 6 Bulut Android Derleme
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+
+      - name: Unity Library Önbelleği
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-6000-${{ hashFiles('Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-6000-
+            Library-
+
+      - name: Unity 6 Android APK/AAB Derle (GameCI)
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          unityVersion: 6000.0.31f1
+          buildName: BizimMahalle
+          androidAppBundle: ${{ github.event.inputs.buildFormat == 'aab' }}
+          buildMethod: Kornaaa.EditorTools.CloudBuild.PerformBuild
+
+      - name: APK / AAB Dosyasını İndirilebilir Yap
+        uses: actions/upload-artifact@v4
+        with:
+          name: BizimMahalle-Android-${{ github.event.inputs.buildFormat || 'apk' }}
+          path: build/Android
+          retention-days: 14
