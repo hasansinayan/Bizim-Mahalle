@@ -56,25 +56,37 @@ namespace Kornaaa.EditorTools
 
             // 1. URP Materyalleri
             Material matRoad = CreateOrUpdateMaterial("Mat_Road", new Color(0.24f, 0.26f, 0.30f));
-            Material matSidewalk = CreateOrUpdateMaterial("Mat_Sidewalk", new Color(0.72f, 0.70f, 0.66f));
-            Material matLaneLine = CreateOrUpdateMaterial("Mat_LaneLine", new Color(0.95f, 0.95f, 0.95f));
+            Material matSidewalk = CreateOrUpdateMaterial("Mat_Sidewalk", new Color(0.76f, 0.74f, 0.69f));
+            Material matLaneLine = CreateOrUpdateMaterial("Mat_LaneLine", new Color(0.96f, 0.96f, 0.96f));
             Material matPlayer = CreateOrUpdateMaterial("Mat_Player", new Color(0.18f, 0.55f, 0.95f));
-            Material matChaser = CreateOrUpdateMaterial("Mat_Chaser", new Color(0.72f, 0.16f, 0.42f));
-            Material matSofa = CreateOrUpdateMaterial("Mat_Koltuk", new Color(0.68f, 0.24f, 0.20f));
+            Material matChaser = CreateOrUpdateMaterial("Mat_Chaser", new Color(0.78f, 0.18f, 0.44f));
+            Material matSofa = CreateOrUpdateMaterial("Mat_Koltuk", new Color(0.72f, 0.24f, 0.20f));
             Material matBarrier = CreateOrUpdateMaterial("Mat_Bariyer", new Color(0.95f, 0.45f, 0.08f));
             Material matAwning = CreateOrUpdateMaterial("Mat_PazarTentesi", new Color(0.96f, 0.78f, 0.15f));
-            Material matRampCar = CreateOrUpdateMaterial("Mat_RampaliSedan", new Color(0.18f, 0.62f, 0.52f));
+            Material matRampCar = CreateOrUpdateMaterial("Mat_RampaliSedan", new Color(0.16f, 0.66f, 0.54f));
             Material matRampDeck = CreateOrUpdateMaterial("Mat_Rampa", new Color(0.62f, 0.65f, 0.68f));
-            Material matParkedCar = CreateOrUpdateMaterial("Mat_ParkSedan", new Color(0.28f, 0.38f, 0.64f));
-            Material matDolmus = CreateOrUpdateMaterial("Mat_Dolmus", new Color(0.96f, 0.80f, 0.22f));
+            Material matParkedCar = CreateOrUpdateMaterial("Mat_ParkSedan", new Color(0.26f, 0.42f, 0.72f));
+            Material matDolmus = CreateOrUpdateMaterial("Mat_Dolmus", new Color(0.98f, 0.80f, 0.16f));
             Material matHazard = CreateOrUpdateMaterial("Mat_Sinyal", new Color(1f, 0.55f, 0.0f));
-            Material matSimit = CreateOrUpdateMaterial("Mat_Simit", new Color(0.78f, 0.48f, 0.16f));
+            Material matSimit = CreateOrUpdateMaterial("Mat_Simit", new Color(0.86f, 0.56f, 0.16f));
             Material matTea = CreateOrUpdateMaterial("Mat_Cay", new Color(0.68f, 0.12f, 0.08f));
-            Material matNazar = CreateOrUpdateMaterial("Mat_Nazar", new Color(0.06f, 0.28f, 0.82f));
-            Material matMagnet = CreateOrUpdateMaterial("Mat_Miknatis", new Color(0.86f, 0.16f, 0.16f));
-            Material matCarpet = CreateOrUpdateMaterial("Mat_Hali", new Color(0.58f, 0.10f, 0.22f));
+            Material matNazar = CreateOrUpdateMaterial("Mat_Nazar", new Color(0.06f, 0.30f, 0.88f));
+            Material matMagnet = CreateOrUpdateMaterial("Mat_Miknatis", new Color(0.88f, 0.16f, 0.16f));
+            Material matCarpet = CreateOrUpdateMaterial("Mat_Hali", new Color(0.62f, 0.10f, 0.24f));
             Material matWhite = CreateOrUpdateMaterial("Mat_Beyaz", Color.white);
-            Material matDark = CreateOrUpdateMaterial("Mat_Koyu", new Color(0.12f, 0.12f, 0.14f));
+            Material matDark = CreateOrUpdateMaterial("Mat_Koyu", new Color(0.13f, 0.14f, 0.17f));
+
+            // Mahalle çevre ve stilize detay materyalleri
+            Material matBldgWarm = CreateOrUpdateMaterial("Mat_BinaSari", new Color(0.95f, 0.79f, 0.52f));
+            Material matBldgTerracotta = CreateOrUpdateMaterial("Mat_BinaKiremit", new Color(0.86f, 0.49f, 0.38f));
+            Material matBldgMint = CreateOrUpdateMaterial("Mat_BinaNane", new Color(0.62f, 0.84f, 0.76f));
+            Material matBldgCream = CreateOrUpdateMaterial("Mat_BinaKrem", new Color(0.93f, 0.89f, 0.80f));
+            Material matWindow = CreateOrUpdateMaterial("Mat_Pencere", new Color(0.20f, 0.32f, 0.46f));
+            Material matTreeLeaf = CreateOrUpdateMaterial("Mat_AgacYaprak", new Color(0.22f, 0.62f, 0.28f));
+            Material matTreeTrunk = CreateOrUpdateMaterial("Mat_AgacGovde", new Color(0.46f, 0.30f, 0.18f));
+            Material matLampGlow = CreateOrUpdateMaterial("Mat_LambaIsik", new Color(1.0f, 0.94f, 0.68f));
+            Material matSkin = CreateOrUpdateMaterial("Mat_Ten", new Color(0.94f, 0.76f, 0.62f));
+            Material matSlipper = CreateOrUpdateMaterial("Mat_Terlik", new Color(0.96f, 0.34f, 0.28f));
 
             // 2. ScriptableObject Profilleri
             RunBalanceConfig balanceConfig = CreateOrLoadAsset<RunBalanceConfig>(SoPath + "/DefaultRunBalance.asset");
@@ -82,7 +94,10 @@ namespace Kornaaa.EditorTools
             BiomeProfile[] biomes = CreateBiomeProfiles();
 
             // 3. Stilize Türk Trafiği ve Toplanabilir Prefabları
-            TrackSegment segmentPrefab = CreateTrackSegmentPrefab(matRoad, matSidewalk, matLaneLine, matDark);
+            TrackSegment segmentPrefab = CreateTrackSegmentPrefab(
+                matRoad, matSidewalk, matLaneLine, matDark,
+                matBldgWarm, matBldgTerracotta, matBldgMint, matBldgCream,
+                matWindow, matTreeLeaf, matTreeTrunk, matLampGlow, matBarrier);
             SimpleObstacle fullBlockPrefab = CreateOverturnedSofaPrefab(matSofa, matDark);
             SimpleObstacle lowBarrierPrefab = CreateRoadworkBarrierPrefab(matBarrier, matWhite);
             SimpleObstacle highGatePrefab = CreateMarketAwningPrefab(matAwning, matDark);
@@ -90,7 +105,7 @@ namespace Kornaaa.EditorTools
             SimpleObstacle parkedDoorPrefab = CreateParkedSedanDoorPrefab(matParkedCar, matHazard, matDark);
             SimpleObstacle dolmusPrefab = CreateDolmusPrefab(matDolmus, matHazard, matDark);
 
-            CollectibleItem simitPrefab = CreateSimitPrefab(matSimit);
+            CollectibleItem simitPrefab = CreateSimitPrefab(matSimit, matWhite);
             CollectibleItem teaPrefab = CreateTeaPrefab(matTea, matWhite);
             CollectibleItem nazarPrefab = CreateNazarPrefab(matNazar, matWhite, matDark);
             CollectibleItem magnetPrefab = CreateMagnetPrefab(matMagnet, matWhite);
@@ -107,6 +122,11 @@ namespace Kornaaa.EditorTools
                 matNazar,
                 matCarpet,
                 matTea,
+                matWhite,
+                matDark,
+                matSkin,
+                matSlipper,
+                matAwning,
                 segmentPrefab,
                 fullBlockPrefab,
                 lowBarrierPrefab,
@@ -268,29 +288,50 @@ namespace Kornaaa.EditorTools
 
         private static void EnsureUrpPipelineConfigured()
         {
-            if (GraphicsSettings.defaultRenderPipeline is UniversalRenderPipelineAsset)
-            {
-                return;
-            }
-
             string rendererPath = SettingsPath + "/URP_Mobile_Renderer.asset";
             string pipelinePath = SettingsPath + "/URP_Mobile_Pipeline.asset";
+
+            UniversalRendererData rendererData = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
+            if (rendererData == null)
+            {
+                rendererData = ScriptableObject.CreateInstance<UniversalRendererData>();
+                AssetDatabase.CreateAsset(rendererData, rendererPath);
+            }
+
+            // KRİTİK (Unity 6 URP 17): ScriptableObject.CreateInstance ile üretilen UniversalRendererData'nın
+            // katman maskeleri varsayılan 0 (Nothing) kalırsa tüm 3D sahne görünmez olur (düz gökyüzü ekranı).
+            rendererData.opaqueLayerMask = -1;
+            rendererData.transparentLayerMask = -1;
+            rendererData.renderingMode = RenderingMode.Forward;
+            rendererData.depthPrimingMode = DepthPrimingMode.Disabled;
+            EditorUtility.SetDirty(rendererData);
 
             UniversalRenderPipelineAsset pipelineAsset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pipelinePath);
             if (pipelineAsset == null)
             {
-                UniversalRendererData rendererData = ScriptableObject.CreateInstance<UniversalRendererData>();
-                AssetDatabase.CreateAsset(rendererData, rendererPath);
-
                 pipelineAsset = UniversalRenderPipelineAsset.Create(rendererData);
-                pipelineAsset.msaaSampleCount = 2;
-                pipelineAsset.shadowDistance = 28f;
                 AssetDatabase.CreateAsset(pipelineAsset, pipelinePath);
-                AssetDatabase.SaveAssets();
             }
 
+            pipelineAsset.msaaSampleCount = 2;
+            pipelineAsset.shadowDistance = 35f;
+            EditorUtility.SetDirty(pipelineAsset);
+
             GraphicsSettings.defaultRenderPipeline = pipelineAsset;
+
+            // Android'de hangi kalite kademesi seçilirse seçilsin URP pipeline'ı aktif olsun
+            int initialQuality = QualitySettings.GetQualityLevel();
+            int qualityCount = QualitySettings.names.Length;
+            for (int i = 0; i < qualityCount; i++)
+            {
+                QualitySettings.SetQualityLevel(i, applyExpensiveChanges: false);
+                QualitySettings.renderPipeline = pipelineAsset;
+            }
+
+            QualitySettings.SetQualityLevel(initialQuality, applyExpensiveChanges: false);
             QualitySettings.renderPipeline = pipelineAsset;
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Bizim Mahalle] URP 17 Mobil Pipeline yapılandırıldı (opaqueLayerMask=-1, transparentLayerMask=-1, DepthPriming=Disabled, tüm kalite seviyeleri atandı).");
         }
 
         private static Font LoadUiFont()
@@ -480,7 +521,10 @@ namespace Kornaaa.EditorTools
             return bp;
         }
 
-        private static TrackSegment CreateTrackSegmentPrefab(Material roadMat, Material sidewalkMat, Material lineMat, Material poleMat)
+        private static TrackSegment CreateTrackSegmentPrefab(
+            Material roadMat, Material sidewalkMat, Material lineMat, Material poleMat,
+            Material bldgWarm, Material bldgTerra, Material bldgMint, Material bldgCream,
+            Material windowMat, Material treeLeaf, Material treeTrunk, Material lampGlow, Material awningMat)
         {
             GameObject root = new GameObject("TrackSegment_Greybox");
             TrackSegment seg = root.AddComponent<TrackSegment>();
@@ -489,19 +533,75 @@ namespace Kornaaa.EditorTools
             // Asfalt (üst yüzey tam Y = 0)
             CreateBoxChild(root.transform, "Road", new Vector3(0f, -0.25f, 15f), new Vector3(8.6f, 0.5f, 30f), roadMat, keepCollider: true);
 
-            // Sol ve sağ kaldırımlar
-            CreateBoxChild(root.transform, "SidewalkLeft", new Vector3(-5.8f, 0.05f, 15f), new Vector3(3.0f, 0.6f, 30f), sidewalkMat, keepCollider: false);
-            CreateBoxChild(root.transform, "SidewalkRight", new Vector3(5.8f, 0.05f, 15f), new Vector3(3.0f, 0.6f, 30f), sidewalkMat, keepCollider: false);
+            // Sol ve sağ kaldırımlar + bordür
+            CreateBoxChild(root.transform, "SidewalkLeft", new Vector3(-6.2f, 0.05f, 15f), new Vector3(3.8f, 0.6f, 30f), sidewalkMat, keepCollider: false);
+            CreateBoxChild(root.transform, "SidewalkRight", new Vector3(6.2f, 0.05f, 15f), new Vector3(3.8f, 0.6f, 30f), sidewalkMat, keepCollider: false);
 
-            // Şerit çizgileri
-            CreateBoxChild(root.transform, "LineLeft", new Vector3(-1.25f, 0.01f, 15f), new Vector3(0.12f, 0.02f, 30f), lineMat, keepCollider: false);
-            CreateBoxChild(root.transform, "LineRight", new Vector3(1.25f, 0.01f, 15f), new Vector3(0.12f, 0.02f, 30f), lineMat, keepCollider: false);
+            // Kesikli beyaz şerit çizgileri
+            for (int i = 0; i < 6; i++)
+            {
+                float z = 2.5f + i * 5f;
+                CreateBoxChild(root.transform, $"DashL_{i}", new Vector3(-1.25f, 0.015f, z), new Vector3(0.14f, 0.02f, 2.4f), lineMat, keepCollider: false);
+                CreateBoxChild(root.transform, $"DashR_{i}", new Vector3(1.25f, 0.015f, z), new Vector3(0.14f, 0.02f, 2.4f), lineMat, keepCollider: false);
+            }
 
-            // Stilize sokak lambası direkleri
-            CreateBoxChild(root.transform, "LampPoleLeft", new Vector3(-4.8f, 2.5f, 15f), new Vector3(0.18f, 5.0f, 0.18f), poleMat, keepCollider: false);
-            CreateBoxChild(root.transform, "LampPoleRight", new Vector3(4.8f, 2.5f, 15f), new Vector3(0.18f, 5.0f, 0.18f), poleMat, keepCollider: false);
+            // Yol kenarı sürekli çizgileri
+            CreateBoxChild(root.transform, "EdgeLineL", new Vector3(-4.0f, 0.015f, 15f), new Vector3(0.10f, 0.02f, 30f), lineMat, keepCollider: false);
+            CreateBoxChild(root.transform, "EdgeLineR", new Vector3(4.0f, 0.015f, 15f), new Vector3(0.10f, 0.02f, 30f), lineMat, keepCollider: false);
+
+            // Sokak lambaları (parlayan başlık dahil)
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = side * 4.75f;
+                CreateBoxChild(root.transform, $"LampPole_{side}", new Vector3(x, 2.7f, 15f), new Vector3(0.18f, 5.4f, 0.18f), poleMat, keepCollider: false);
+                CreateBoxChild(root.transform, $"LampArm_{side}", new Vector3(x - side * 0.55f, 5.3f, 15f), new Vector3(1.2f, 0.14f, 0.14f), poleMat, keepCollider: false);
+                CreateBoxChild(root.transform, $"LampGlow_{side}", new Vector3(x - side * 0.95f, 5.15f, 15f), new Vector3(0.45f, 0.18f, 0.35f), lampGlow, keepCollider: false);
+            }
+
+            // Stilize mahalle apartmanları ve dükkan tenteleri (sol & sağ)
+            AddMahalleBuilding(root.transform, "BldgL1", -10.5f, 7.5f, 7.2f, 9.5f, 12.0f, bldgWarm, windowMat, awningMat, faceDir: 1f);
+            AddMahalleBuilding(root.transform, "BldgL2", -10.8f, 22.5f, 7.8f, 12.2f, 11.5f, bldgMint, windowMat, null, faceDir: 1f);
+            AddMahalleBuilding(root.transform, "BldgR1", 10.6f, 8.0f, 7.5f, 11.0f, 12.5f, bldgTerra, windowMat, awningMat, faceDir: -1f);
+            AddMahalleBuilding(root.transform, "BldgR2", 10.4f, 22.8f, 7.2f, 8.8f, 11.0f, bldgCream, windowMat, null, faceDir: -1f);
+
+            // Kaldırım ağaçları
+            AddStreetTree(root.transform, "TreeL", -5.6f, 3.5f, treeTrunk, treeLeaf);
+            AddStreetTree(root.transform, "TreeR", 5.6f, 19.5f, treeTrunk, treeLeaf);
 
             return SaveAsPrefab<TrackSegment>(root, PrefabPath + "/TrackSegment_Greybox.prefab");
+        }
+
+        private static void AddMahalleBuilding(
+            Transform parent, string name, float x, float z, float width, float height, float depth,
+            Material bodyMat, Material windowMat, Material awningMat, float faceDir)
+        {
+            GameObject b = CreateBoxChild(parent, name, new Vector3(x, height * 0.5f, z), new Vector3(width, height, depth), bodyMat, keepCollider: false);
+            float faceX = x + faceDir * (width * 0.5f + 0.04f);
+
+            // Pencereler (2 kat x 2 sütun)
+            for (int row = 0; row < 2; row++)
+            {
+                float wy = 4.2f + row * 2.8f;
+                if (wy > height - 1.2f) break;
+                for (int col = -1; col <= 1; col += 2)
+                {
+                    CreateBoxChild(parent, $"{name}_W{row}_{col}", new Vector3(faceX, wy, z + col * 2.6f), new Vector3(0.08f, 1.45f, 1.8f), windowMat, keepCollider: false);
+                }
+            }
+
+            // Zemin kat dükkan tentesi
+            if (awningMat != null)
+            {
+                GameObject aw = CreateBoxChild(parent, $"{name}_Awning", new Vector3(faceX + faceDir * 0.65f, 2.75f, z), new Vector3(1.5f, 0.25f, depth * 0.65f), awningMat, keepCollider: false);
+                aw.transform.localRotation = Quaternion.Euler(0f, 0f, faceDir * -16f);
+            }
+        }
+
+        private static void AddStreetTree(Transform parent, string name, float x, float z, Material trunkMat, Material leafMat)
+        {
+            CreateBoxChild(parent, $"{name}_Trunk", new Vector3(x, 1.35f, z), new Vector3(0.36f, 2.7f, 0.36f), trunkMat, keepCollider: false);
+            CreateSphereChild(parent, $"{name}_Crown1", new Vector3(x, 3.2f, z), new Vector3(2.2f, 2.0f, 2.2f), leafMat);
+            CreateSphereChild(parent, $"{name}_Crown2", new Vector3(x, 4.15f, z), new Vector3(1.5f, 1.4f, 1.5f), leafMat);
         }
 
         private static SimpleObstacle CreateOverturnedSofaPrefab(Material sofaMat, Material darkMat)
@@ -618,13 +718,30 @@ namespace Kornaaa.EditorTools
             return SaveAsPrefab<SimpleObstacle>(root, PrefabPath + "/Obs_Dolmus.prefab");
         }
 
-        private static CollectibleItem CreateSimitPrefab(Material simitMat)
+        private static CollectibleItem CreateSimitPrefab(Material simitMat, Material sesameMat)
         {
-            GameObject root = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            root.name = "Item_Simit";
-            root.transform.localScale = new Vector3(0.75f, 0.14f, 0.75f);
-            root.GetComponent<Renderer>().sharedMaterial = simitMat;
-            root.GetComponent<Collider>().isTrigger = true;
+            GameObject root = new GameObject("Item_Simit");
+            SphereCollider col = root.AddComponent<SphereCollider>();
+            col.radius = 0.82f;
+            col.isTrigger = true;
+            Rigidbody rb = root.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.useGravity = false;
+
+            // Halka şeklinde stilize Türk simidi (8 altın parça + susam vurgusu)
+            const int ringPieces = 8;
+            const float ringRadius = 0.34f;
+            for (int i = 0; i < ringPieces; i++)
+            {
+                float ang = (i * Mathf.PI * 2f) / ringPieces;
+                Vector3 pos = new Vector3(Mathf.Cos(ang) * ringRadius, Mathf.Sin(ang) * ringRadius, 0f);
+                CreateSphereChild(root.transform, $"Crust_{i}", pos, new Vector3(0.24f, 0.24f, 0.22f), simitMat);
+                if (i % 2 == 0)
+                {
+                    CreateSphereChild(root.transform, $"Sesame_{i}", pos * 1.15f, new Vector3(0.08f, 0.08f, 0.08f), sesameMat);
+                }
+            }
+
             CollectibleItem item = root.AddComponent<CollectibleItem>();
             SetSerializedEnum(item, "itemType", (int)CollectibleType.Simit);
             return SaveAsPrefab<CollectibleItem>(root, PrefabPath + "/Item_Simit.prefab");
@@ -637,6 +754,7 @@ namespace Kornaaa.EditorTools
             root.transform.localScale = new Vector3(0.62f, 0.65f, 0.62f);
             root.GetComponent<Renderer>().sharedMaterial = teaMat;
             root.GetComponent<Collider>().isTrigger = true;
+            AddKinematicTriggerRigidbody(root);
             CreateBoxChild(root.transform, "Saucer", new Vector3(0f, -0.85f, 0f), new Vector3(1.5f, 0.15f, 1.5f), rimMat, keepCollider: false);
             CollectibleItem item = root.AddComponent<CollectibleItem>();
             SetSerializedEnum(item, "itemType", (int)CollectibleType.Tea);
@@ -650,6 +768,7 @@ namespace Kornaaa.EditorTools
             root.transform.localScale = new Vector3(0.9f, 0.9f, 0.35f);
             root.GetComponent<Renderer>().sharedMaterial = blueMat;
             root.GetComponent<Collider>().isTrigger = true;
+            AddKinematicTriggerRigidbody(root);
             CreateSphereChild(root.transform, "WhiteRing", Vector3.zero, new Vector3(0.65f, 0.65f, 1.05f), whiteMat);
             CreateSphereChild(root.transform, "Pupil", Vector3.zero, new Vector3(0.32f, 0.32f, 1.15f), darkMat);
             CollectibleItem item = root.AddComponent<CollectibleItem>();
@@ -664,6 +783,7 @@ namespace Kornaaa.EditorTools
             root.transform.localScale = new Vector3(0.85f, 0.85f, 0.4f);
             root.GetComponent<Renderer>().sharedMaterial = redMat;
             root.GetComponent<Collider>().isTrigger = true;
+            AddKinematicTriggerRigidbody(root);
             CreateBoxChild(root.transform, "TipL", new Vector3(-0.35f, 0.55f, 0f), new Vector3(0.28f, 0.3f, 1.05f), tipMat, keepCollider: false);
             CreateBoxChild(root.transform, "TipR", new Vector3(0.35f, 0.55f, 0f), new Vector3(0.28f, 0.3f, 1.05f), tipMat, keepCollider: false);
             CollectibleItem item = root.AddComponent<CollectibleItem>();
@@ -678,10 +798,18 @@ namespace Kornaaa.EditorTools
             root.transform.localScale = new Vector3(1.1f, 0.14f, 1.45f);
             root.GetComponent<Renderer>().sharedMaterial = carpetMat;
             root.GetComponent<Collider>().isTrigger = true;
+            AddKinematicTriggerRigidbody(root);
             CreateBoxChild(root.transform, "GoldPattern", new Vector3(0f, 0.55f, 0f), new Vector3(0.65f, 0.1f, 0.72f), borderMat, keepCollider: false);
             CollectibleItem item = root.AddComponent<CollectibleItem>();
             SetSerializedEnum(item, "itemType", (int)CollectibleType.Carpet);
             return SaveAsPrefab<CollectibleItem>(root, PrefabPath + "/PU_Carpet.prefab");
+        }
+
+        private static void AddKinematicTriggerRigidbody(GameObject go)
+        {
+            Rigidbody rb = go.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.useGravity = false;
         }
 
         private static void BuildGameplayScene(
@@ -694,6 +822,11 @@ namespace Kornaaa.EditorTools
             Material matNazar,
             Material matCarpet,
             Material matTea,
+            Material matWhite,
+            Material matDark,
+            Material matSkin,
+            Material matSlipper,
+            Material matAccent,
             TrackSegment segmentPrefab,
             SimpleObstacle fullBlockPrefab,
             SimpleObstacle lowBarrierPrefab,
@@ -712,8 +845,26 @@ namespace Kornaaa.EditorTools
             Camera mainCam = Object.FindFirstObjectByType<Camera>();
             CameraFollow cameraFollow = mainCam.gameObject.AddComponent<CameraFollow>();
             mainCam.clearFlags = CameraClearFlags.SolidColor;
+            mainCam.cullingMask = ~0;
+            mainCam.nearClipPlane = 0.2f;
+            mainCam.farClipPlane = 180f;
+            mainCam.transform.position = new Vector3(0f, 5.4f, -7.8f);
+            mainCam.transform.LookAt(new Vector3(0f, 1.5f, 6f));
+            if (mainCam.GetComponent<UniversalAdditionalCameraData>() == null)
+            {
+                mainCam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            }
 
             Light sunLight = Object.FindFirstObjectByType<Light>();
+            if (sunLight != null)
+            {
+                sunLight.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+                sunLight.intensity = 1.25f;
+                if (sunLight.GetComponent<UniversalAdditionalLightData>() == null)
+                {
+                    sunLight.gameObject.AddComponent<UniversalAdditionalLightData>();
+                }
+            }
 
             // Systems
             GameObject systems = new GameObject("Systems");
@@ -744,7 +895,7 @@ namespace Kornaaa.EditorTools
             GameObject poolContainer = new GameObject("PoolContainer");
             poolContainer.transform.SetParent(trackObj.transform, false);
 
-            // Player
+            // Player (stilize sevimli karakter: pijama gövde, iri gözler, antenler, terlikler, sırt kanatları)
             GameObject playerObj = new GameObject("Player");
             playerObj.transform.position = new Vector3(0f, 0.05f, 0f);
             CharacterController cc = playerObj.AddComponent<CharacterController>();
@@ -754,7 +905,24 @@ namespace Kornaaa.EditorTools
             PlayerController playerController = playerObj.AddComponent<PlayerController>();
             CharacterAbilityController abilityController = playerObj.AddComponent<CharacterAbilityController>();
 
-            GameObject playerVisual = CreateBoxChild(playerObj.transform, "Visual", new Vector3(0f, 0.9f, 0f), new Vector3(0.9f, 1.8f, 0.9f), matPlayer, keepCollider: false);
+            GameObject playerVisual = new GameObject("Visual");
+            playerVisual.transform.SetParent(playerObj.transform, false);
+            playerVisual.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+
+            GameObject playerTorso = CreateBoxChild(playerVisual.transform, "Torso", new Vector3(0f, -0.05f, 0f), new Vector3(0.68f, 0.88f, 0.46f), matPlayer, keepCollider: false);
+            CreateBoxChild(playerVisual.transform, "PajamaStripe", new Vector3(0f, -0.05f, 0f), new Vector3(0.71f, 0.14f, 0.49f), matWhite, keepCollider: false);
+            CreateSphereChild(playerVisual.transform, "Head", new Vector3(0f, 0.62f, 0.04f), new Vector3(0.58f, 0.56f, 0.54f), matSkin);
+            CreateSphereChild(playerVisual.transform, "EyeL", new Vector3(-0.14f, 0.68f, 0.28f), new Vector3(0.18f, 0.20f, 0.10f), matWhite);
+            CreateSphereChild(playerVisual.transform, "EyeR", new Vector3(0.14f, 0.68f, 0.28f), new Vector3(0.18f, 0.20f, 0.10f), matWhite);
+            CreateSphereChild(playerVisual.transform, "PupilL", new Vector3(-0.14f, 0.68f, 0.33f), new Vector3(0.08f, 0.09f, 0.05f), matDark);
+            CreateSphereChild(playerVisual.transform, "PupilR", new Vector3(0.14f, 0.68f, 0.33f), new Vector3(0.08f, 0.09f, 0.05f), matDark);
+            CreateBoxChild(playerVisual.transform, "WingL", new Vector3(-0.34f, 0.08f, -0.26f), new Vector3(0.14f, 0.55f, 0.26f), matAccent, keepCollider: false);
+            CreateBoxChild(playerVisual.transform, "WingR", new Vector3(0.34f, 0.08f, -0.26f), new Vector3(0.14f, 0.55f, 0.26f), matAccent, keepCollider: false);
+            CreateBoxChild(playerVisual.transform, "LegL", new Vector3(-0.18f, -0.64f, 0f), new Vector3(0.22f, 0.42f, 0.24f), matPlayer, keepCollider: false);
+            CreateBoxChild(playerVisual.transform, "LegR", new Vector3(0.18f, -0.64f, 0f), new Vector3(0.22f, 0.42f, 0.24f), matPlayer, keepCollider: false);
+            CreateBoxChild(playerVisual.transform, "SlipperL", new Vector3(-0.18f, -0.84f, 0.08f), new Vector3(0.26f, 0.12f, 0.40f), matSlipper, keepCollider: false);
+            CreateBoxChild(playerVisual.transform, "SlipperR", new Vector3(0.18f, -0.84f, 0.08f), new Vector3(0.26f, 0.12f, 0.40f), matSlipper, keepCollider: false);
+
             GameObject nazarVis = CreateSphereChild(playerObj.transform, "NazarShieldVisual", new Vector3(0f, 1.0f, 0f), new Vector3(1.8f, 1.8f, 1.8f), matNazar);
             nazarVis.SetActive(false);
             GameObject carpetVis = CreateBoxChild(playerObj.transform, "CarpetVisual", new Vector3(0f, -0.05f, 0f), new Vector3(1.4f, 0.12f, 2.0f), matCarpet, keepCollider: false);
@@ -762,11 +930,17 @@ namespace Kornaaa.EditorTools
             GameObject teaVis = CreateSphereChild(playerObj.transform, "TeaAuraVisual", new Vector3(0f, 0.9f, -0.6f), new Vector3(0.7f, 0.7f, 0.7f), matTea);
             teaVis.SetActive(false);
 
-            // Chaser
+            // Chaser (stilize Terlikli Teyze / kovalayan figürü)
             GameObject chaserObj = new GameObject("Chaser");
             chaserObj.transform.position = new Vector3(0f, 0f, -10f);
             ChaserController chaserController = chaserObj.AddComponent<ChaserController>();
-            GameObject chaserVisual = CreateBoxChild(chaserObj.transform, "Visual", new Vector3(0f, 0.95f, 0f), new Vector3(1.0f, 1.9f, 1.0f), matChaser, keepCollider: false);
+            GameObject chaserVisual = new GameObject("Visual");
+            chaserVisual.transform.SetParent(chaserObj.transform, false);
+            chaserVisual.transform.localPosition = new Vector3(0f, 0.95f, 0f);
+            CreateBoxChild(chaserVisual.transform, "ChaserDress", new Vector3(0f, -0.15f, 0f), new Vector3(0.84f, 1.15f, 0.56f), matChaser, keepCollider: false);
+            CreateSphereChild(chaserVisual.transform, "ChaserHead", new Vector3(0f, 0.65f, 0f), new Vector3(0.56f, 0.56f, 0.54f), matSkin);
+            CreateBoxChild(chaserVisual.transform, "ChaserScarf", new Vector3(0f, 0.78f, -0.05f), new Vector3(0.62f, 0.34f, 0.58f), matWhite, keepCollider: false);
+            CreateBoxChild(chaserVisual.transform, "FlyingSlipper", new Vector3(0.54f, 0.35f, 0.25f), new Vector3(0.22f, 0.12f, 0.42f), matSlipper, keepCollider: false);
 
             // EventSystem (Unity 6 New Input System UI)
             GameObject eventSys = new GameObject("EventSystem");
@@ -807,7 +981,7 @@ namespace Kornaaa.EditorTools
                 ("inputReader", inputReader),
                 ("powerUpManager", powerUpManager),
                 ("playerVisualMount", playerVisual.transform),
-                ("fallbackPlayerRenderer", playerVisual.GetComponent<Renderer>()),
+                ("fallbackPlayerRenderer", playerTorso.GetComponent<Renderer>()),
                 ("chaserVisualMount", chaserVisual.transform));
             SetSerializedArray(abilityController, "availableCharacters", characters);
 
@@ -913,22 +1087,22 @@ namespace Kornaaa.EditorTools
             PrototypeHUD hud = canvasObj.AddComponent<PrototypeHUD>();
             MainMenuController menu = canvasObj.AddComponent<MainMenuController>();
 
-            // Üst HUD
-            Text scoreText = CreateLabel(canvasObj.transform, "ScoreText", "0", 64, new Vector2(0.5f, 1f), new Vector2(0f, -90f));
-            Text distText = CreateLabel(canvasObj.transform, "DistanceText", "0 m", 38, new Vector2(0.5f, 1f), new Vector2(0f, -155f));
-            Text simitText = CreateLabel(canvasObj.transform, "SimitText", "Simit: 0", 38, new Vector2(0f, 1f), new Vector2(160f, -90f));
-            Text speedText = CreateLabel(canvasObj.transform, "SpeedText", "14.0 m/s", 32, new Vector2(0f, 1f), new Vector2(160f, -145f));
-            Text fpsText = CreateLabel(canvasObj.transform, "FpsText", "60 FPS", 30, new Vector2(1f, 1f), new Vector2(-120f, -80f));
-            Text biomeBanner = CreateLabel(canvasObj.transform, "BiomeBannerText", "Mahalle Arası", 48, new Vector2(0.5f, 1f), new Vector2(0f, -250f));
+            // Üst HUD (kamera çentiği / durum çubuğu için güvenli boşluklu)
+            Text scoreText = CreateLabel(canvasObj.transform, "ScoreText", "0", 64, new Vector2(0.5f, 1f), new Vector2(0f, -125f));
+            Text distText = CreateLabel(canvasObj.transform, "DistanceText", "0 m", 38, new Vector2(0.5f, 1f), new Vector2(0f, -190f));
+            Text simitText = CreateLabel(canvasObj.transform, "SimitText", "Simit: 0", 38, new Vector2(0f, 1f), new Vector2(165f, -125f));
+            Text speedText = CreateLabel(canvasObj.transform, "SpeedText", "14.0 m/s", 32, new Vector2(0f, 1f), new Vector2(165f, -180f));
+            Text fpsText = CreateLabel(canvasObj.transform, "FpsText", "60 FPS", 30, new Vector2(1f, 1f), new Vector2(-120f, -110f));
+            Text biomeBanner = CreateLabel(canvasObj.transform, "BiomeBannerText", "Mahalle Arası", 48, new Vector2(0.5f, 1f), new Vector2(0f, -275f));
             Text nearMissText = CreateLabel(canvasObj.transform, "NearMissText", "KIL PAYI!", 54, new Vector2(0.5f, 0.68f), Vector2.zero);
             nearMissText.color = new Color(1f, 0.9f, 0.15f);
 
-            Button pauseBtn = CreateButton(canvasObj.transform, "PauseButton", "||", new Vector2(1f, 1f), new Vector2(-100f, -160f), new Vector2(110f, 90f));
+            Button pauseBtn = CreateButton(canvasObj.transform, "PauseButton", "||", new Vector2(1f, 1f), new Vector2(-100f, -190f), new Vector2(110f, 90f));
             UnityEventTools.AddPersistentListener(pauseBtn.onClick, menu.OnClickPause);
 
-            // Yetenek Butonu ve Barı (sağ alt)
-            Button abilityBtn = CreateButton(canvasObj.transform, "AbilityButton", "YETENEK", new Vector2(1f, 0f), new Vector2(-170f, 170f), new Vector2(240f, 100f));
-            Image abilityBar = CreateFilledBar(abilityBtn.transform, "AbilityFill", new Color(0.2f, 0.85f, 0.4f), Vector2.zero, new Vector2(240f, 16f));
+            // Yetenek Butonu ve Barı (sağ alt; bar alt kenara yaslı, yazıyı kapatmaz)
+            Button abilityBtn = CreateButton(canvasObj.transform, "AbilityButton", "YETENEK", new Vector2(1f, 0f), new Vector2(-170f, 175f), new Vector2(240f, 100f));
+            Image abilityBar = CreateFilledBar(abilityBtn.transform, "AbilityFill", new Color(0.2f, 0.85f, 0.4f), new Vector2(0f, -42f), new Vector2(240f, 16f));
 
             // 4 Güçlendirici Göstergesi (sol alt)
             Image teaBar = CreateFilledBar(canvasObj.transform, "TeaBarFill", new Color(0.85f, 0.25f, 0.15f), new Vector2(-340f, -680f), new Vector2(220f, 26f));
@@ -941,8 +1115,8 @@ namespace Kornaaa.EditorTools
             RectTransform uIcon = CreateTutorialArrow(canvasObj.transform, "SwipeUpIcon", "↑");
             RectTransform dIcon = CreateTutorialArrow(canvasObj.transform, "SwipeDownIcon", "↓");
 
-            // Paneller
-            GameObject mainMenuPanel = CreatePanel(canvasObj.transform, "MainMenuPanel", new Color(0.06f, 0.08f, 0.14f, 0.84f));
+            // Paneller (ana menü yarı şeffaf — arkada canlı 3D mahalle görünür)
+            GameObject mainMenuPanel = CreatePanel(canvasObj.transform, "MainMenuPanel", new Color(0.06f, 0.08f, 0.14f, 0.50f));
             CreateLocalizedLabel(mainMenuPanel.transform, "Title", "game_title", 84, new Vector2(0.5f, 0.84f), Vector2.zero);
             Text walletText = CreateLabel(mainMenuPanel.transform, "WalletSimitText", "Simit: 0", 42, new Vector2(0.5f, 0.74f), Vector2.zero);
             Text bestText = CreateLabel(mainMenuPanel.transform, "BestScoreText", "Rekor: 0", 38, new Vector2(0.5f, 0.69f), Vector2.zero);

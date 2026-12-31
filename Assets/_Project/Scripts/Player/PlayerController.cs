@@ -308,6 +308,17 @@ namespace Kornaaa.Player
             float moveZ = gameManager.CurrentSpeed * dt;
 
             _controller.Move(new Vector3(moveX, moveY, moveZ));
+
+            // Güvenlik ağı: ilk karede fizik senkronizasyonu gecikse bile yolun altına düşmeyi önle
+            if (!IsFlying && transform.position.y < -0.5f)
+            {
+                _controller.enabled = false;
+                Vector3 p = transform.position;
+                p.y = 0.05f;
+                transform.position = p;
+                _controller.enabled = true;
+                _verticalVelocity = 0f;
+            }
         }
 
         private bool HasCeilingOverhead()

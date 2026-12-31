@@ -81,8 +81,8 @@ namespace Kornaaa.EditorTools
         {
             PlayerSettings.productName = "Bizim Mahalle";
             PlayerSettings.companyName = "BizimMahalleStudio";
-            PlayerSettings.bundleVersion = "1.0.0";
-            PlayerSettings.Android.bundleVersionCode = 1;
+            PlayerSettings.bundleVersion = "1.0.1";
+            PlayerSettings.Android.bundleVersionCode = 2;
 
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.bizimmahalle.game");
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;

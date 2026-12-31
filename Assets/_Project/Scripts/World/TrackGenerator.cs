@@ -156,6 +156,8 @@ namespace Kornaaa.World
             {
                 SpawnNextSegment();
             }
+
+            Physics.SyncTransforms();
         }
 
         public void ShiftOrigin(Vector3 delta)
