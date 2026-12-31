@@ -90,30 +90,35 @@ namespace Kornaaa.EditorTools
 
             // 2. ScriptableObject Profilleri
             RunBalanceConfig balanceConfig = CreateOrLoadAsset<RunBalanceConfig>(SoPath + "/DefaultRunBalance.asset");
+            EditorUtility.SetDirty(balanceConfig);
             CharacterProfile[] characters = CreateCharacterProfiles();
             BiomeProfile[] biomes = CreateBiomeProfiles();
 
             // 3. Stilize Türk Trafiği ve Toplanabilir Prefabları
-            TrackSegment segmentPrefab = CreateTrackSegmentPrefab(
+            CreateTrackSegmentPrefab(
                 matRoad, matSidewalk, matLaneLine, matDark,
                 matBldgWarm, matBldgTerracotta, matBldgMint, matBldgCream,
                 matWindow, matTreeLeaf, matTreeTrunk, matLampGlow, matBarrier);
-            SimpleObstacle fullBlockPrefab = CreateOverturnedSofaPrefab(matSofa, matDark);
-            SimpleObstacle lowBarrierPrefab = CreateRoadworkBarrierPrefab(matBarrier, matWhite);
-            SimpleObstacle highGatePrefab = CreateMarketAwningPrefab(matAwning, matDark);
-            SimpleObstacle rampCarPrefab = CreateRampCarPrefab(matRampCar, matRampDeck, matDark);
-            SimpleObstacle parkedDoorPrefab = CreateParkedSedanDoorPrefab(matParkedCar, matHazard, matDark);
-            SimpleObstacle dolmusPrefab = CreateDolmusPrefab(matDolmus, matHazard, matDark);
+            CreateOverturnedSofaPrefab(matSofa, matDark);
+            CreateRoadworkBarrierPrefab(matBarrier, matWhite);
+            CreateMarketAwningPrefab(matAwning, matDark);
+            CreateRampCarPrefab(matRampCar, matRampDeck, matDark);
+            CreateParkedSedanDoorPrefab(matParkedCar, matHazard, matDark);
+            CreateDolmusPrefab(matDolmus, matHazard, matDark);
 
-            CollectibleItem simitPrefab = CreateSimitPrefab(matSimit, matWhite);
-            CollectibleItem teaPrefab = CreateTeaPrefab(matTea, matWhite);
-            CollectibleItem nazarPrefab = CreateNazarPrefab(matNazar, matWhite, matDark);
-            CollectibleItem magnetPrefab = CreateMagnetPrefab(matMagnet, matWhite);
-            CollectibleItem carpetPrefab = CreateCarpetPrefab(matCarpet, matAwning);
+            CreateSimitPrefab(matSimit, matWhite);
+            CreateTeaPrefab(matTea, matWhite);
+            CreateNazarPrefab(matNazar, matWhite, matDark);
+            CreateMagnetPrefab(matMagnet, matWhite);
+            CreateCarpetPrefab(matCarpet, matAwning);
 
-            // 4. Tam Bağlı Gameplay.unity Sahnesi
+            // KRİTİK: Tüm prefab ve ScriptableObject'leri diske yazıp senkron içe aktar
+            // (NewScene öncesinde flush edilmezse TrackGenerator prefab referansları sahneye null yazılabiliyor!)
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+            // 4. Tam Bağlı Gameplay.unity Sahnesi (NewScene sonrası tüm prefabları diskten taze yükler)
             BuildGameplayScene(
-                balanceConfig,
                 characters,
                 biomes,
                 matRoad,
@@ -126,19 +131,7 @@ namespace Kornaaa.EditorTools
                 matDark,
                 matSkin,
                 matSlipper,
-                matAwning,
-                segmentPrefab,
-                fullBlockPrefab,
-                lowBarrierPrefab,
-                highGatePrefab,
-                rampCarPrefab,
-                parkedDoorPrefab,
-                dolmusPrefab,
-                simitPrefab,
-                teaPrefab,
-                nazarPrefab,
-                magnetPrefab,
-                carpetPrefab);
+                matAwning);
 
             // 5. Varsa aile seslerini de otomatik bağla ve BuildSettings sahnesini kaydet
             AutoBindFamilyVoiceOvers(silent: true);
@@ -813,7 +806,6 @@ namespace Kornaaa.EditorTools
         }
 
         private static void BuildGameplayScene(
-            RunBalanceConfig balanceConfig,
             CharacterProfile[] characters,
             BiomeProfile[] biomes,
             Material matRoad,
@@ -826,21 +818,24 @@ namespace Kornaaa.EditorTools
             Material matDark,
             Material matSkin,
             Material matSlipper,
-            Material matAccent,
-            TrackSegment segmentPrefab,
-            SimpleObstacle fullBlockPrefab,
-            SimpleObstacle lowBarrierPrefab,
-            SimpleObstacle highGatePrefab,
-            SimpleObstacle rampCarPrefab,
-            SimpleObstacle parkedDoorPrefab,
-            SimpleObstacle dolmusPrefab,
-            CollectibleItem simitPrefab,
-            CollectibleItem teaPrefab,
-            CollectibleItem nazarPrefab,
-            CollectibleItem magnetPrefab,
-            CollectibleItem carpetPrefab)
+            Material matAccent)
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+
+            // NewScene sonrasında tüm prefab ve ScriptableObject referanslarını diskten taze yükle
+            RunBalanceConfig balanceConfig = AssetDatabase.LoadAssetAtPath<RunBalanceConfig>(SoPath + "/DefaultRunBalance.asset");
+            TrackSegment segmentPrefab = LoadPrefabComponent<TrackSegment>(PrefabPath + "/TrackSegment_Greybox.prefab");
+            SimpleObstacle fullBlockPrefab = LoadPrefabComponent<SimpleObstacle>(PrefabPath + "/Obs_FullBlock.prefab");
+            SimpleObstacle lowBarrierPrefab = LoadPrefabComponent<SimpleObstacle>(PrefabPath + "/Obs_LowBarrier.prefab");
+            SimpleObstacle highGatePrefab = LoadPrefabComponent<SimpleObstacle>(PrefabPath + "/Obs_HighGate.prefab");
+            SimpleObstacle rampCarPrefab = LoadPrefabComponent<SimpleObstacle>(PrefabPath + "/Obs_RampCar.prefab");
+            SimpleObstacle parkedDoorPrefab = LoadPrefabComponent<SimpleObstacle>(PrefabPath + "/Obs_ParkedSedanDoor.prefab");
+            SimpleObstacle dolmusPrefab = LoadPrefabComponent<SimpleObstacle>(PrefabPath + "/Obs_Dolmus.prefab");
+            CollectibleItem simitPrefab = LoadPrefabComponent<CollectibleItem>(PrefabPath + "/Item_Simit.prefab");
+            CollectibleItem teaPrefab = LoadPrefabComponent<CollectibleItem>(PrefabPath + "/PU_Tea.prefab");
+            CollectibleItem nazarPrefab = LoadPrefabComponent<CollectibleItem>(PrefabPath + "/PU_Nazar.prefab");
+            CollectibleItem magnetPrefab = LoadPrefabComponent<CollectibleItem>(PrefabPath + "/PU_Magnet.prefab");
+            CollectibleItem carpetPrefab = LoadPrefabComponent<CollectibleItem>(PrefabPath + "/PU_Carpet.prefab");
 
             Camera mainCam = Object.FindFirstObjectByType<Camera>();
             CameraFollow cameraFollow = mainCam.gameObject.AddComponent<CameraFollow>();
@@ -1065,7 +1060,13 @@ namespace Kornaaa.EditorTools
             WireObject(adsManager, ("saveManager", saveManager));
             WireObject(iapManager, ("saveManager", saveManager), ("shopManager", shopManager));
 
-            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+            {
+                throw new System.InvalidOperationException($"[Bizim Mahalle] Sahne kaydedilemedi: {ScenePath}");
+            }
+
+            Debug.Log("[Bizim Mahalle] Gameplay.unity sahnesi ve 12 prefab + DefaultRunBalance + 4 karakter + 5 biyom bağlantıları doğrulandı ve kaydedildi.");
         }
 
         private static void BuildCompletePortraitCanvas(
@@ -1276,9 +1277,38 @@ namespace Kornaaa.EditorTools
 
         private static T SaveAsPrefab<T>(GameObject instance, string path) where T : Component
         {
-            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(instance, path);
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(instance, path, out bool success);
             Object.DestroyImmediate(instance);
-            return prefab.GetComponent<T>();
+            if (!success || prefab == null)
+            {
+                throw new System.InvalidOperationException($"[Bizim Mahalle] Prefab kaydedilemedi: {path}");
+            }
+
+            T comp = prefab.GetComponent<T>();
+            if (comp == null)
+            {
+                throw new System.InvalidOperationException($"[Bizim Mahalle] Prefab üzerinde {typeof(T).Name} bileşeni bulunamadı: {path}");
+            }
+
+            EditorUtility.SetDirty(prefab);
+            return comp;
+        }
+
+        private static T LoadPrefabComponent<T>(string path) where T : Component
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null)
+            {
+                throw new System.InvalidOperationException($"[Bizim Mahalle] Prefab diskten yüklenemedi: {path}");
+            }
+
+            T comp = prefab.GetComponent<T>();
+            if (comp == null)
+            {
+                throw new System.InvalidOperationException($"[Bizim Mahalle] Yüklenen prefab üzerinde {typeof(T).Name} yok: {path}");
+            }
+
+            return comp;
         }
 
         private static GameObject CreatePanel(Transform parent, string name, Color color)
@@ -1392,13 +1422,34 @@ namespace Kornaaa.EditorTools
         private static void WireObject(Object target, params (string prop, Object value)[] bindings)
         {
             SerializedObject so = new SerializedObject(target);
+            so.Update();
             for (int i = 0; i < bindings.Length; i++)
             {
                 SerializedProperty p = so.FindProperty(bindings[i].prop);
-                if (p != null) p.objectReferenceValue = bindings[i].value;
+                if (p == null)
+                {
+                    throw new System.InvalidOperationException($"[Bizim Mahalle] SerializedProperty bulunamadı: {target.GetType().Name}.{bindings[i].prop}");
+                }
+
+                if (bindings[i].value == null)
+                {
+                    throw new System.InvalidOperationException($"[Bizim Mahalle] Null referans atanamaz: {target.GetType().Name}.{bindings[i].prop}");
+                }
+
+                p.objectReferenceValue = bindings[i].value;
             }
 
             so.ApplyModifiedPropertiesWithoutUndo();
+            so.Update();
+            for (int i = 0; i < bindings.Length; i++)
+            {
+                SerializedProperty p = so.FindProperty(bindings[i].prop);
+                if (p.objectReferenceValue == null)
+                {
+                    throw new System.InvalidOperationException($"[Bizim Mahalle] Referans kaydı doğrulanamadı: {target.GetType().Name}.{bindings[i].prop} (tip uyuşmazlığı veya silinmiş nesne)");
+                }
+            }
+
             EditorUtility.SetDirty(target);
         }
 
